@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ViNUSS · NeurIPS 2026</title>
+<meta name="claude:search" content="Research project page for ViNUSS, a NeurIPS 2026 paper on sleep staging from near-infrared video alone. A dark night-sky page with twinkling stars, animated diagrams of the pixel-wise temporal encoder, intra-subject contrastive loss and full-night sleep dynamics, a results chart and BibTeX. Similar to an academic paper website or project homepage.">
+<meta name="description" content="ViNUSS: Subject-Relative Micro-Motion and Sleep Dynamics for Near-Infrared Video Sleep Staging (NeurIPS 2026).">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=Manrope:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, precise, nocturnal; a lab's paper page told like a quiet night.
+   IDEA: the page is one night in a sleep lab, a sky above the bed that the camera watches.
+   PICTURE: starfield + the NIR bedroom; each method is a working animation, not a figure.
+   COLOUR and TYPE: midnight navy ground, NIR lavender, moon yellow accent, stage colours from the poster; Sora + Manrope.
+   LAYOUT: centered hero, then full-width bands per section, each = one line, ≤4 bullets, one animation. */
+:root{color-scheme:dark;--bg:#070b1f;--bg2:#0b1130;--card:#111a40;--line:#25306a;--ink:#eef0ff;--mute:#a3abd2;--nir:#b9a2ff;--moon:#f6e3a1;--teal:#3cc6c4;
+--wake:#f2c94c;--light:#5b9cf0;--deep:#3446c9;--rem:#b48cf2}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Manrope,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Sora,Manrope,sans-serif;line-height:1.08;text-wrap:balance;margin:0}
+h2{font-size:clamp(28px,3.6vw,42px)}h3{font-size:19px;line-height:1.3}
+a{color:var(--nir)}
+.wrap{max-width:1180px;margin:0 auto}
+.band{padding:clamp(48px,6vw,96px) max(5vw,16px);position:relative}
+.band.alt{background:linear-gradient(180deg,rgba(11,17,48,0) 0,rgba(11,17,48,.7) 12%,rgba(11,17,48,.7) 88%,rgba(11,17,48,0) 100%)}
+.lede{color:var(--mute);font-size:18px;max-width:62ch;margin:14px 0 26px}
+ul.pts{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+ul.pts li{padding-left:26px;position:relative}
+ul.pts li::before{content:"";position:absolute;left:4px;top:.62em;width:9px;height:9px;border-radius:50%;background:var(--moon);box-shadow:0 0 10px var(--moon)}
+b{color:#fff}
+/* nav */
+nav{position:sticky;top:0;z-index:20;background:rgba(7,11,31,.78);backdrop-filter:blur(10px);border-bottom:1px solid rgba(255,255,255,.06)}
+nav .scroll{display:flex;gap:4px;padding:8px max(5vw,12px);max-width:1280px;margin:0 auto;white-space:nowrap}
+nav a{flex:none;color:var(--mute);text-decoration:none;padding:10px 12px;border-radius:8px;font-size:14.5px}
+nav a:hover,nav a:focus-visible{color:#fff;background:rgba(185,162,255,.12)}
+nav .brand{color:#fff;font-family:Sora;font-weight:700;margin-right:auto}
+@media(max-width:900px){nav{position:static}}
+.scroll{overflow-x:auto}
+/* hero */
+#sky{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:0}
+.band,footer{position:relative;z-index:1}
+.hero{text-align:center;padding-top:clamp(40px,6vw,80px);overflow:hidden;background:radial-gradient(1200px 600px at 75% -10%,rgba(40,50,140,.55) 0,transparent 60%),radial-gradient(900px 500px at 10% 10%,rgba(30,40,110,.45) 0,transparent 60%)}
+.hero .wrap{position:relative}
+.badge{display:inline-block;font-size:14px;color:var(--moon);border:1px solid rgba(246,227,161,.35);padding:6px 14px;border-radius:99px;background:rgba(246,227,161,.06)}
+.hero h1{font-size:clamp(34px,5.4vw,64px);margin:18px auto 10px;max-width:20ch}
+.hero h1 span{display:block;font-size:.46em;font-weight:400;color:var(--mute);margin-top:14px;line-height:1.3}
+.authors{margin:22px auto 4px;max-width:900px;font-size:17px}
+.authors span{white-space:nowrap;margin:0 7px}
+sup{color:var(--nir);font-size:.7em}
+.aff{color:var(--mute);font-size:14.5px}
+.btns{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin:26px 0 38px}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 22px;border-radius:99px;background:#fff;color:#0b1130;font-weight:700;text-decoration:none;border:0;font:inherit;font-weight:700;cursor:pointer}
+.btn.ghost{background:rgba(255,255,255,.06);color:#fff;border:1px solid rgba(255,255,255,.18)}
+.btn:hover{transform:translateY(-1px)}.btn:focus-visible,button:focus-visible{outline:3px solid var(--moon);outline-offset:2px}
+.btn svg{width:18px;height:18px}
+.heroimg{position:relative;width:50%;margin:0 auto;border-radius:24px;overflow:hidden;box-shadow:0 40px 120px -30px rgba(120,100,255,.45),0 0 0 1px rgba(255,255,255,.08)}
+.heroimg img{display:block;width:100%;height:auto}
+.heroimg .beam{position:absolute;inset:0;background:radial-gradient(60% 70% at 86% 16%,rgba(185,162,255,.35),transparent 60%);mix-blend-mode:screen;animation:pulse 4s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.25}}
+.tldr{max-width:980px;margin:34px auto 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;text-align:left}
+.tldr div{background:rgba(17,26,64,.7);border:1px solid var(--line);border-radius:16px;padding:16px}
+.tldr strong{display:block;font-family:Sora;font-size:20px;color:#fff}
+.tldr small{color:var(--mute);font-size:14px}
+.tldr em{font-style:normal;font-size:12.5px;color:var(--nir)}
+.hyp{margin:34px auto 0;max-width:820px;font-family:Sora;font-size:clamp(20px,2.4vw,28px);color:var(--moon)}
+/* grids */
+.two{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,56px);align-items:center}
+.tag{display:inline-block;font-family:Sora;font-weight:700;font-size:14px;padding:4px 12px;border-radius:8px;background:rgba(185,162,255,.15);color:var(--nir);margin-bottom:12px}
+.fig{position:relative;border-radius:20px;background:#0a0f2b;border:1px solid var(--line);overflow:hidden}
+.fig>canvas{position:absolute;inset:0;width:100%;height:100%}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.ctl button{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:14.5px;cursor:pointer}
+.ctl button[aria-pressed=true]{background:var(--nir);color:#0b1130;border-color:var(--nir);font-weight:700}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;color:var(--mute);margin-top:12px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.cap{color:var(--mute);font-size:14px;margin-top:10px}
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:22px 0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.stat b{display:block;font-family:Sora;font-size:clamp(28px,3.4vw,40px);color:var(--moon);white-space:nowrap}
+.stat span{color:var(--mute);font-size:14px}
+.osa{display:flex;height:34px;border-radius:10px;overflow:hidden;background:#0a0f2b}
+.osa div{width:0;transition:width 1.4s cubic-bezier(.2,.8,.2,1);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#0b1130;white-space:nowrap;overflow:hidden}
+.on .osa div{width:var(--w)}
+.osal{display:flex;justify-content:space-between;color:var(--mute);font-size:13px;margin-top:6px}
+.frames{border-radius:16px;overflow:hidden;border:1px solid var(--line)}
+.frames img{display:block;width:100%;height:auto;filter:saturate(.6) brightness(.95)}
+.prob{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:26px}
+.prob div{background:rgba(255,120,120,.06);border:1px solid rgba(255,140,140,.22);border-radius:14px;padding:14px 16px;font-size:15px}
+.prob b{display:block;color:#ffb4b4;font-family:Sora}
+.mini{display:flex;gap:10px;margin-top:16px}
+.mini figure{margin:0;flex:1}
+.mini img{width:100%;border-radius:12px;display:block}
+.mini figcaption{font-size:13px;color:var(--mute);margin-top:6px}
+/* results */
+.bars{display:grid;gap:12px;margin-top:8px}
+.row{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) 3.4em;gap:12px;align-items:center}
+.row .nm{font-size:15px}.row .nm small{display:block;color:var(--mute);font-size:13px}
+.track{height:30px;background:#0a0f2b;border-radius:8px;overflow:hidden;border:1px solid var(--line)}
+.fill{height:100%;width:0;border-radius:7px;background:linear-gradient(90deg,#3a4aa8,#6c7be0);transition:width 1.2s cubic-bezier(.2,.8,.2,1)}
+.row.us .fill{background:linear-gradient(90deg,#8b6cf2,var(--nir) 70%,var(--moon))}
+.row.us .nm{font-weight:700;color:#fff}
+.row .v{text-align:right;font-family:Sora;font-variant-numeric:tabular-nums}
+.callout{margin-top:22px;padding:16px 20px;border-radius:14px;background:linear-gradient(90deg,rgba(185,162,255,.18),rgba(246,227,161,.08));border:1px solid rgba(185,162,255,.35);font-family:Sora;font-size:18px}
+table{width:100%;border-collapse:collapse;font-size:14.5px;margin-top:10px}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+tr.us td{background:rgba(185,162,255,.12);font-weight:700;color:#fff}
+details{margin-top:22px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px 16px}
+summary{cursor:pointer;padding:12px 0;font-weight:700;min-height:44px}
+.fine{font-size:13px;color:var(--mute)}
+.qual{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;margin-top:20px;align-items:start}
+.qual figure{margin:0;background:#fff;border-radius:16px;padding:12px}
+.qual figure img{width:100%;display:block}
+.qual figcaption{color:#1b2150;font-size:14px;font-weight:700;padding:8px 4px 0}
+.concl{counter-reset:c;display:grid;gap:12px;margin:24px 0}
+.concl div{display:grid;grid-template-columns:2.6em minmax(0,1fr) auto;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 18px}
+.concl div::before{counter-increment:c;content:counter(c);width:2.2em;height:2.2em;border-radius:50%;display:grid;place-items:center;background:var(--nir);color:#0b1130;font-weight:700}
+.concl em{font-style:normal;font-family:Sora;font-weight:700;color:var(--moon)}
+pre{background:#050816;border:1px solid var(--line);border-radius:14px;padding:18px;overflow-x:auto;font-size:13.5px;line-height:1.5;color:#d9dcff}
+.bibh{display:flex;justify-content:space-between;align-items:center;gap:12px}
+footer{text-align:center;color:var(--mute);font-size:14px;padding:40px 16px 60px}
+.ovfig{margin:0;background:#fff;border-radius:20px;padding:clamp(10px,2vw,24px)}.ovfig img{width:100%;display:block}
+@media(max-width:600px){.ovfig{overflow-x:auto}.ovfig img{width:760px;max-width:none}}
+.limit{background:rgba(255,120,120,.05);border:1px solid rgba(255,140,140,.25);border-radius:16px;padding:18px}.limit p{margin:0 0 4px;color:var(--mute)}
+@media(min-width:640px){#pteKey{display:none}}
+.tag.bad{background:rgba(255,120,120,.15);color:#ffb4b4}
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .8s,transform .8s}
+.reveal.on{opacity:1;transform:none}
+@media(max-width:700px){.heroimg{width:100%}}
+@media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}.tldr{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.stats,.prob,.qual{grid-template-columns:minmax(0,1fr)}.row{grid-template-columns:minmax(0,1fr) 3em}.row .nm{grid-column:1/-1}.authors span{white-space:normal}.concl div{grid-template-columns:2.6em minmax(0,1fr)}.concl em{grid-column:2}table{font-size:13px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<nav><div class="scroll">
+<a class="brand" href="#top">ViNUSS</a>
+<a href="#why">Why video</a><a href="#kvss">KVSS</a><a href="#overview">Overview</a><a href="#pte">PTE</a><a href="#isdl">ISDL</a><a href="#sdm">SDM</a><a href="#results">Results</a><a href="#qual">What it sees</a><a href="#bib">BibTeX</a>
+</div></nav>
+
+<header class="band hero" id="top">
+<canvas id="sky" aria-hidden="true"></canvas>
+<div class="wrap">
+<span class="badge">NeurIPS 2026 · Poster</span>
+<h1>ViNUSS<span>Subject-Relative Micro-Motion and Sleep Dynamics for Near-Infrared Video Sleep Staging</span></h1>
+<p class="authors"><span>Kunmin Jang<sup>1*</sup></span><span>You Rim Choi<sup>1*</sup></span><span>Hun Heo<sup>1</sup></span><span>Heonjun Lee<sup>1</sup></span><span>Suahn Bae<sup>1</sup></span><span>Dongik Park<sup>1</sup></span><span>Hyun-Woo Shin<sup>2†</sup></span><span>Hyung-Sin Kim<sup>1†</sup></span></p>
+<p class="aff"><sup>1</sup>Seoul National University &nbsp; <sup>2</sup>Seoul National University Hospital &nbsp;·&nbsp; *Equal contribution &nbsp; †Corresponding authors</p>
+<div class="btns">
+<a class="btn" href="https://arxiv.org/abs/2609.05550"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg>Paper</a>
+<a class="btn ghost" href="https://github.com/alex-kunmin-jang/ViNUSS"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.3 4.6 18.3 5 18.3 5c.7 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .5"/></svg>Code</a>
+<a class="btn ghost" href="assets/poster.webp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 15l5-5 5 5 3-3 5 5"/></svg>Poster</a>
+<a class="btn ghost" href="#bib">BibTeX</a>
+</div>
+<div class="heroimg"><img src="assets/hero.webp" alt="Illustration: a person asleep in bed at night, watched by a wall-mounted near-infrared camera" width="1188" height="696"><div class="beam"></div></div>
+<p class="hyp">“Sleep video alone contains sufficient sleep-stage information.”</p>
+<div class="tldr">
+<div><em>Input</em><strong>Video only</strong><small>No proxy reconstruction, no EEG supervision</small></div>
+<div><em>KVSS</em><strong>475 nights</strong><small>Real-world overnight NIR video with PSG labels</small></div>
+<div><em>PTE</em><strong>Micro-motion</strong><small>Pixel-wise temporal convolution keeps tiny, local motion</small></div>
+<div><em>ISDL × SDM</em><strong>Subject-relative</strong><small>Per-person stage contrast + whole-night context</small></div>
+</div>
+</div>
+</header>
+
+<section class="band alt" id="why"><div class="wrap two">
+<div class="reveal">
+<h2>Polysomnography is the gold standard, but hard to scale</h2>
+<p class="lede">Sleep staging assigns one stage to every 30-second epoch. Doing it with a camera removes everything attached to the body.</p>
+<ul class="pts">
+<li><b>Contactless:</b> nothing on the body, works in complete darkness</li>
+<li><b>Scalable:</b> any room, easy to collect night after night</li>
+<li><b>Proxy-first pipelines break</b> in a real sleep room: bedding, occlusion and face anonymization destroy rPPG and breathing signals</li>
+</ul>
+</div>
+<div class="reveal">
+<div class="stats">
+<div class="stat"><b data-count="20" data-pre="~">~20</b><span>body-worn sensors per PSG night</span></div>
+<div class="stat"><b data-count="3000" data-pre="~$">~$3,000</b><span>per night in the US</span></div>
+<div class="stat"><b data-count="70" data-suf="%">70%</b><span>sleep differently on the first lab night</span></div>
+</div>
+<div class="prob">
+<div><b>Bedding &amp; position</b>respiration signal degrades</div>
+<div><b>Occlusion &amp; anonymization</b>rPPG is lost</div>
+<div><b>One 1-D signal</b>where motion happens is lost</div>
+</div>
+</div>
+</div></section>
+
+<section class="band" id="kvss"><div class="wrap two">
+<div class="reveal">
+<span class="tag">Dataset</span>
+<h2>KVSS: Korea Video Sleep Study</h2>
+<p class="lede">Overnight NIR video with synchronized PSG and AASM-scored labels, recorded under routine sleep-study conditions.</p>
+<ul class="pts">
+<li>Healthy to severe obstructive sleep apnea patients</li>
+<li>Far-field view, bedding occlusion, faces anonymized</li>
+<li>Subject-disjoint split: 335 / 70 / 70</li>
+</ul>
+</div>
+<div class="reveal" id="kvssfig">
+<div class="stats">
+<div class="stat"><b data-count="475">475</b><span>subjects, one night each</span></div>
+<div class="stat"><b data-count="3250" data-pre="~">~3,250</b><span>hours of video</span></div>
+<div class="stat"><b>19–87</b><span>years old</span></div>
+</div>
+<div class="osa" role="img" aria-label="OSA severity: normal 8%, mild 22%, moderate 26%, severe 44%">
+<div style="--w:8%;background:#cfd6ff">8%</div><div style="--w:22%;background:#8fa2f5">22%</div><div style="--w:26%;background:#6276e6;color:#fff">26%</div><div style="--w:44%;background:#2c3aa8;color:#fff">44%</div>
+</div>
+<div class="osal"><span>Normal</span><span>Mild</span><span>Moderate</span><span>Severe</span></div>
+<div class="frames" style="margin-top:18px"><img src="assets/kvss_frames.webp" alt="Six anonymized near-infrared frames of patients sleeping in KVSS" loading="lazy"></div>
+<p class="cap">640×480 · 5 fps · faces anonymized</p>
+</div>
+</div></section>
+
+<section class="band" id="overview"><div class="wrap">
+<div class="reveal"><span class="tag">Overview</span><h2>ViNUSS at a glance</h2>
+<p class="lede">A 30-second clip goes through PTE and a compact MoViNet-A2 backbone, is shaped by ISDL, and the full night is read by SDM.</p></div>
+<figure class="ovfig reveal"><img src="assets/overview.webp" alt="Overview of ViNUSS: pixel-wise temporal encoder, intra-subject discriminability loss, and hierarchical temporal sleep modeling" loading="lazy"></figure>
+</div></section>
+
+<section class="band alt" id="pte"><div class="wrap">
+<div class="reveal" style="max-width:820px">
+<span class="tag">Method 1 · PTE</span>
+<h2>Read time at every pixel first</h2>
+<p class="lede">The Pixel-wise Temporal Encoder runs short temporal convolutions along the frame axis, independently at each pixel location, before any spatial mixing.</p>
+</div>
+<div class="reveal">
+<div class="fig" id="pteFig" style="height:520px"><canvas id="pteC" aria-label="Animation: one pixel location is followed through the frames of a near-infrared clip, temporal convolution kernels slide along it, and the result fills that location in the temporally enriched feature map; then every pixel is swept"></canvas></div>
+<p class="cap" id="pteKey" aria-live="off"></p>
+</div>
+<div class="two" style="align-items:start;margin-top:30px">
+<div class="reveal">
+<ul class="pts">
+<li><b>Pixel-wise:</b> each location gets its own temporal response, so a few breathing pixels are not averaged away</li>
+<li><b>Learnable kernels</b> (k = 3, 5) catch 1–3 s micro-motions: breathing, twitches, movement onsets</li>
+<li><b>Static, high-contrast</b> structures like bed rails and bedding give no response</li>
+</ul>
+</div>
+<div class="reveal limit">
+<span class="tag bad">Limitation of prior work</span>
+<p>Generic video encoders trained on raw NIR clips attend to static, high-contrast regions and miss breathing motion.</p>
+<div class="mini">
+<figure><img src="assets/problem_a.webp" alt="Attention map of a generic 3D CNN spread over static bedding" loading="lazy"></figure>
+<figure><img src="assets/problem_b.webp" alt="Attention map of a generic 3D CNN focused on static edges" loading="lazy"></figure>
+</div>
+<p class="fine" style="margin:8px 0 0">Baseline 3D CNN attention, not ViNUSS.</p>
+</div>
+</div>
+</div></section>
+
+<section class="band" id="isdl"><div class="wrap two">
+<div class="reveal">
+<span class="tag">Method 2 · ISDL</span>
+<h2>Contrast stages within each subject’s own night</h2>
+<p class="lede">Raw video features cluster by person, not by sleep stage. The Intra-Subject Discriminability Loss fixes the comparison to one night.</p>
+<ul class="pts">
+<li><b>Pull</b> together epochs of the same stage in the same subject</li>
+<li><b>Push</b> apart epochs of different stages in the same subject</li>
+<li><b>Never</b> pairs epochs from different subjects</li>
+</ul>
+</div>
+<div class="reveal">
+<div class="fig" id="isdlFig" style="height:400px"><canvas id="isdlC" aria-label="Animation: embedding points grouped by subject reorganize into stage groups inside each subject after ISDL"></canvas></div>
+<div class="ctl" id="isdlCtl"><button aria-pressed="false" data-s="0">Before ISDL</button><button aria-pressed="false" data-s="1">After ISDL</button><button aria-pressed="true" data-s="auto">Play</button></div>
+<div class="legend"><span><i style="background:var(--wake)"></i>Wake</span><span><i style="background:var(--light)"></i>Light</span><span><i style="background:var(--deep)"></i>Deep</span><span><i style="background:var(--rem)"></i>REM</span><span>circles = subjects</span></div>
+</div>
+</div></section>
+
+<section class="band alt" id="sdm"><div class="wrap two">
+<div class="reveal">
+<span class="tag">Method 3 · SDM</span>
+<h2>Model the whole night, in both directions</h2>
+<p class="lede">Sleep is sequential. Sleep Dynamics Modeling reads subject-relative epoch features at two time scales with Mamba.</p>
+<ul class="pts">
+<li><b>Short-Mamba</b> condenses motion inside each 30-s epoch into one vector</li>
+<li><b>Bidirectional Long-Mamba</b> reads the full night forward and backward</li>
+<li>Works on features before classification, not as label smoothing, so it suppresses abrupt stage flipping</li>
+</ul>
+</div>
+<div class="reveal">
+<div class="fig" id="sdmFig" style="height:370px"><canvas id="sdmC" aria-label="Animation: frames of an epoch are summarized by Short-Mamba into a vector, the night of vectors is read in both directions by Long-Mamba, and noisy per-epoch guesses become a coherent hypnogram"></canvas></div>
+<div class="legend"><span><i style="background:var(--wake)"></i>Wake</span><span><i style="background:var(--light)"></i>Light</span><span><i style="background:var(--deep)"></i>Deep</span><span><i style="background:var(--rem)"></i>REM</span></div>
+<p class="cap">Illustrative night. Real predictions are in the results below.</p>
+</div>
+</div></section>
+
+<section class="band" id="results"><div class="wrap">
+<div class="two" style="align-items:start">
+<div class="reveal">
+<span class="tag">Results</span>
+<h2>Video only, and better than oracle signals</h2>
+<p class="lede">4-stage classification (Wake, Light, Deep, REM) on 70 held-out KVSS subjects.</p>
+<ul class="pts">
+<li><b>Accuracy 0.80 · κ 0.68 · Macro-F1 0.78</b> from video alone</li>
+<li>Beats SleepVST fed ground-truth PSG breathing and cardiac waveforms</li>
+<li>+0.28 Macro-F1 over the same backbone without ViNUSS</li>
+</ul>
+</div>
+<div class="reveal" id="barsBox">
+<div class="ctl" id="metCtl" style="margin:0 0 16px"><button aria-pressed="false" data-m="0">Accuracy</button><button aria-pressed="false" data-m="1">Cohen’s κ</button><button aria-pressed="true" data-m="2">Macro-F1</button></div>
+<div class="bars" id="bars"></div>
+<div class="callout">Video-only ViNUSS beats oracle-input SleepVST: MF1 0.73 → 0.78</div>
+</div>
+</div>
+<details><summary>Full comparison table</summary>
+<div class="scroll"><table>
+<thead><tr><th>Method</th><th>Input / proxy</th><th>Dataset</th><th class="n"># nights</th><th class="n">Acc.</th><th class="n">κ</th><th class="n">MF1</th></tr></thead>
+<tbody id="tbl"></tbody></table></div>
+<p class="fine">Non-KVSS rows are taken from their papers. * marks ground-truth PSG waveforms (oracle). HR heart rate, HRV heart-rate variability, BR breathing rate, BW/CW breathing/cardiac waveform, M motion feature.</p>
+</details>
+</div></section>
+
+<section class="band alt" id="qual"><div class="wrap">
+<div class="reveal">
+<span class="tag">Qualitative</span>
+<h2>What the model sees through the night</h2>
+<ul class="pts" style="margin-top:18px">
+<li><b>SDM</b> turns noisy epoch guesses into a coherent night and recovers sustained Deep sleep</li>
+<li><b>Sleep Video EigenCAM</b>: saliency sits on the chest and abdomen and moves in sync with the true breathing wave, with no proxy supervision</li>
+</ul>
+</div>
+<div class="qual reveal">
+<figure><img src="assets/hyp1.webp" alt="Hypnogram of subject 1: predictions without SDM, with SDM, and ground truth" loading="lazy"><img src="assets/hyp2.webp" alt="Hypnogram of subject 2 showing recovered deep sleep with SDM" loading="lazy" style="margin-top:10px"><figcaption>Full-night predictions: without SDM, with SDM, ground truth</figcaption></figure>
+<figure><img src="assets/svecam1.webp" alt="Saliency on chest during deep sleep tracking the breathing wave" loading="lazy"><img src="assets/svecam2.webp" alt="Saliency following body movement during an arousal" loading="lazy" style="margin-top:10px"><figcaption>Stable Deep sleep (top) · arousal / position change (bottom)</figcaption></figure>
+</div>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2 class="reveal">Takeaways</h2>
+<div class="concl reveal">
+<div><span>Preserve localized temporal motion before spatial reduction</span><em>PTE</em></div>
+<div><span>Learn stage contrast within each subject’s own night</span><em>ISDL</em></div>
+<div><span>Model full-night sleep dynamics on subject-relative features</span><em>SDM</em></div>
+</div>
+<p class="lede reveal">NIR video is an independently informative modality for contactless sleep staging. Next: a sleep-video foundation model that generalizes and adapts across hospitals.</p>
+</div></section>
+
+<section class="band alt" id="bib"><div class="wrap">
+<div class="bibh"><h2>BibTeX</h2><button class="btn ghost" id="copy">Copy</button></div>
+<pre id="bibt">@inproceedings{jang2026vinuss,
+  title     = {Subject-Relative Micro-Motion and Sleep Dynamics for Near-Infrared Video Sleep Staging},
+  author    = {Jang, Kunmin and Choi, You Rim and Heo, Hun and Lee, Heonjun and Bae, Suahn and Park, Dongik and Shin, Hyun-Woo and Kim, Hyung-Sin},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
+  year      = {2026}
+}</pre>
+</div></section>
+
+<footer>AIoT Lab · Seoul National University Graduate School of Data Science · Seoul National University Hospital</footer>
+
+<script>
+{
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const ST=['#f2c94c','#5b9cf0','#3446c9','#b48cf2'];
+const rnd=(s=>()=>(s=(s*16807)%2147483647)/2147483647)(7);
+function fit(c){const r=c.getBoundingClientRect(),d=devicePixelRatio||1;c.width=r.width*d;c.height=r.height*d;const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);return{x,W:r.width,H:r.height}}
+function loop(c,draw){let g=fit(c),vis=false,t0=performance.now(),run=false;
+ const ro=new ResizeObserver(()=>{g=fit(c);if(!vis||RM)draw(g,RM?1e5:0)});ro.observe(c);
+ const io=new IntersectionObserver(e=>{vis=e[0].isIntersecting;if(vis&&!run&&!RM){run=true;requestAnimationFrame(f)}});io.observe(c);
+ function f(n){if(!vis){run=false;return}draw(g,(n-t0)/1000);requestAnimationFrame(f)}
+ if(RM)draw(g,1e5)}
+const lbl=(x,s,X,Y,col='#a3abd2',al='left',sz=12.5)=>{x.font=`600 ${sz}px Manrope,sans-serif`;x.fillStyle=col;x.textAlign=al;x.fillText(s,X,Y)};
+function rr(x,X,Y,w,h,r){x.beginPath();x.roundRect?x.roundRect(X,Y,w,h,r):x.rect(X,Y,w,h)}
+
+/* sky */
+{const c=document.getElementById('sky');const stars=Array.from({length:180},()=>({x:rnd(),y:rnd(),r:rnd()*1.4+.3,p:rnd()*6.28,s:.5+rnd()*1.5}));let shoot=null;
+ loop(c,({x,W,H},t)=>{x.clearRect(0,0,W,H);for(const s of stars){const a=.35+.65*Math.abs(Math.sin(t*s.s*.6+s.p));x.globalAlpha=a*.85;x.fillStyle=s.r>1.4?'#f6e3a1':'#fff';x.beginPath();x.arc(s.x*W,s.y*H,s.r,0,7);x.fill()}
+ x.globalAlpha=1;if(!shoot&&rnd()<.006)shoot={x:rnd()*W*.8+W*.2,y:rnd()*H*.25,t};if(shoot){const k=t-shoot.t;if(k>1.1)shoot=null;else{const L=140,dx=-k*420,dy=k*170;const g=x.createLinearGradient(shoot.x+dx,shoot.y+dy,shoot.x+dx+L,shoot.y+dy-L*.4);g.addColorStop(0,'rgba(255,255,255,.9)');g.addColorStop(1,'rgba(255,255,255,0)');x.strokeStyle=g;x.lineWidth=1.6;x.beginPath();x.moveTo(shoot.x+dx,shoot.y+dy);x.lineTo(shoot.x+dx+L,shoot.y+dy-L*.4);x.stroke()}}})}
+
+/* PTE */
+{const G=7,F=8,img=new Image();img.src='assets/nir_frame.webp';let base=Array(G*G).fill(.6);
+ img.onload=()=>{try{const o=document.createElement('canvas');o.width=o.height=G;const q=o.getContext('2d');q.drawImage(img,0,0,G,G);const d=q.getImageData(0,0,G,G).data;base=base.map((_,i)=>d[i*4]/255)}catch(e){}};
+ const amp=Array.from({length:G*G},(_,i)=>{const u=(i%G+.5)/G,v=((i/G|0)+.5)/G;return Math.min(1,Math.exp(-(((u-.53)/.16)**2+((v-.32)/.15)**2))+.75*Math.exp(-(((u-.5)/.17)**2+((v-.5)/.15)**2)))});
+ const first=[[2*G+3,3,'chest: breathing micro-motion → strong response'],[3*G+0,5,'bed rail: bright but static → no response'],[6*G+5,3,'blanket edge: no motion → weak response']];
+ const order=[...first.map(f=>f[0]),...Array.from({length:G*G},(_,i)=>i).filter(i=>!first.some(f=>f[0]===i))];
+ const SLOW=2.6,FAST=.07,HOLD=2.6,TOT=first.length*SLOW+(G*G-first.length)*FAST+HOLD;
+ const val=(c,t)=>Math.max(0,Math.min(1,base[c]+.16*amp[c]*Math.sin(t*1.7)));
+ const resp=c=>amp[c];
+ function cube(x,X,Y,s,fill,d=s*.32,stroke='rgba(255,255,255,.55)'){x.lineWidth=1;x.strokeStyle=stroke;
+  x.fillStyle=fill;x.fillRect(X,Y,s,s);x.strokeRect(X,Y,s,s);
+  x.beginPath();x.moveTo(X,Y);x.lineTo(X+d,Y-d*.8);x.lineTo(X+s+d,Y-d*.8);x.lineTo(X+s,Y);x.closePath();x.globalAlpha=.75;x.fill();x.globalAlpha=1;x.stroke();
+  x.beginPath();x.moveTo(X+s,Y);x.lineTo(X+s+d,Y-d*.8);x.lineTo(X+s+d,Y+s-d*.8);x.lineTo(X+s,Y+s);x.closePath();x.globalAlpha=.5;x.fill();x.globalAlpha=1;x.stroke()}
+ const gray=v=>{const c=Math.round(40+v*200);return`rgb(${c},${c},${Math.min(255,c+8)})`};
+ const blue=v=>{const a=[34,48,110],b=[110,205,255];return`rgb(${a.map((c,i)=>Math.round(c+(b[i]-c)*v))})`};
+ const dash=(x,a,b,col,w=1.2)=>{x.setLineDash([5,4]);x.strokeStyle=col;x.lineWidth=w;x.beginPath();x.moveTo(...a);x.lineTo(...b);x.stroke();x.setLineDash([])};
+ const key=document.getElementById('pteKey');
+ loop(document.getElementById('pteC'),({x,W,H},t)=>{x.setTransform(devicePixelRatio||1,0,0,devicePixelRatio||1,0,0);x.clearRect(0,0,W,H);
+  const VW=1000,VH=520,k=Math.min(W/VW,H/VH),ox=(W-VW*k)/2,oy=(H-VH*k)/2,small=k<.6;x.translate(ox,oy);x.scale(k,k);
+  const T=t%TOT;let idx,frac,fast=false;
+  if(T<first.length*SLOW){idx=Math.floor(T/SLOW);frac=(T%SLOW)/SLOW}else{const r=T-first.length*SLOW;idx=Math.min(G*G-1,first.length+Math.floor(r/FAST));frac=1;fast=idx<G*G-1||r<(G*G-first.length)*FAST}
+  const done=T>=first.length*SLOW+(G*G-first.length)*FAST;const cell=order[idx],cc=cell%G,cr=cell/G|0;const K=idx<first.length?first[idx][1]:3;
+  const L=lab=>small?0:lab; const fs=small?0:1;
+  // time arrow
+  const cs=32,S=G*cs,fx=70,fy=190,dx=20,dy=-16;
+  x.save();x.translate(fx-14,fy-22);x.rotate(Math.atan2(dy,dx));x.strokeStyle='#eef0ff';x.lineWidth=2;x.beginPath();x.moveTo(0,0);x.lineTo(240,0);x.stroke();x.beginPath();x.moveTo(240,0);x.lineTo(230,-6);x.lineTo(230,6);x.closePath();x.fillStyle='#eef0ff';x.fill();
+  x.font='600 20px Manrope,sans-serif';x.textAlign='left';x.fillText('Time (5 fps)',60,-12);x.restore();
+  // frame stack back to front
+  for(let f=F-1;f>=0;f--){const X=fx+f*dx,Y=fy+f*dy;x.globalAlpha=1;x.fillStyle='#0a0f2b';x.fillRect(X,Y,S,S);
+   x.globalAlpha=f?.55-.04*f:1;if(img.complete&&img.naturalWidth)x.drawImage(img,X,Y,S,S);else{x.fillStyle='#777';x.fillRect(X,Y,S,S)}x.globalAlpha=1;
+   x.strokeStyle='rgba(255,255,255,.35)';x.lineWidth=1;for(let i=0;i<=G;i++){x.beginPath();x.moveTo(X+i*cs,Y);x.lineTo(X+i*cs,Y+S);x.stroke();x.beginPath();x.moveTo(X,Y+i*cs);x.lineTo(X+S,Y+i*cs);x.stroke()}
+   if(!done){x.strokeStyle=f?'rgba(255,255,255,.6)':'#ffffff';x.lineWidth=f?1.2:3;x.strokeRect(X+cc*cs,Y+cr*cs,cs,cs);if(!f){x.fillStyle='rgba(255,255,255,.35)';x.fillRect(X+cc*cs,Y+cr*cs,cs,cs)}}}
+  // tube
+  const ts=30,tx0=330,ty0=420,tdx=30,tdy=-24,TP=i=>[tx0+i*tdx,ty0+i*tdy];
+  if(!done){const a=[fx+cc*cs+cs,fy+cr*cs+cs],b=[fx+(F-1)*dx+cc*cs+cs,fy+(F-1)*dy+cr*cs];dash(x,a,[tx0,ty0+ts],'rgba(255,255,255,.55)');dash(x,b,[TP(F-1)[0]+ts,TP(F-1)[1]],'rgba(255,255,255,.55)')}
+  for(let i=F-1;i>=0;i--){const [X,Y]=TP(i);cube(x,X,Y,ts,gray(done?.5:val(cell,i+t*3)),10)}
+  // kernel window
+  const steps=F-K+1,j=fast||done?0:Math.min(steps-1,Math.floor(frac*steps*1.05));
+  if(!fast&&!done){for(let i=K-1;i>=0;i--){const [X,Y]=TP(j+i);const kx=X+44,ky=Y+70;dash(x,[X+ts/2,Y+ts],[kx+ts/2,ky],'rgba(255,150,140,.7)');cube(x,kx,ky,ts,'#f4a497',10,'rgba(255,255,255,.7)')}
+   const [X0,Y0]=TP(j);x.strokeStyle='#f6e3a1';x.lineWidth=2.5;x.strokeRect(X0-2,Y0-2+(K-1)*tdy,(K-1)*tdx+ts+4,ts+4-(K-1)*tdy)}
+  // output teal cube
+  const qx=620,qy=330,qs=46,r=resp(cell),on=done?0:(fast?1:Math.min(1,frac*1.4));
+  if(!done&&!fast)for(let i=0;i<K;i++){const [X,Y]=TP(j+i);dash(x,[X+ts,Y+ts/2],[qx,qy+qs/2],'rgba(110,190,255,.6)')}
+  cube(x,qx,qy,qs,`rgba(30,140,170,${.35+.65*on*(.3+.7*r)})`,14);
+  // feature map
+  const ms=26,MS=G*ms,mx=760,my=150,md=4;
+  for(let l=md;l>=1;l--){x.strokeStyle='rgba(255,255,255,.18)';x.strokeRect(mx+l*11,my-l*9,MS,MS)}
+  for(let i=0;i<G*G;i++){const p=order.indexOf(i),filled=done||p<idx||(p===idx&&on>=1);const X=mx+(i%G)*ms,Y=my+(i/G|0)*ms;if(filled){x.fillStyle=blue(resp(i));x.fillRect(X,Y,ms-1,ms-1)}else{x.strokeStyle='rgba(255,255,255,.12)';x.lineWidth=1;x.strokeRect(X+.5,Y+.5,ms-2,ms-2)}}
+  x.strokeStyle='rgba(255,255,255,.5)';x.strokeRect(mx,my,MS,MS);
+  if(!done){const X=mx+cc*ms,Y=my+cr*ms;x.strokeStyle='#f6e3a1';x.lineWidth=2.5;x.strokeRect(X-1,Y-1,ms+1,ms+1);dash(x,[qx+qs+14,qy+qs/2-8],[X,Y+ms/2],'rgba(110,190,255,.8)',1.6)}
+  // labels
+  if(!small){x.font='700 19px Manrope,sans-serif';x.fillStyle='#eef0ff';x.textAlign='center';
+   x.fillText('Same pixel location',fx+S/2,fy+S+34);x.fillText('Temporal conv kernels',470,VH-14);x.fillText('Temporally enriched',mx+MS/2+20,my+MS+38);x.fillText('feature map',mx+MS/2+20,my+MS+62);
+   x.font='600 16px Manrope,sans-serif';x.fillStyle='#b9a2ff';x.textAlign='left';x.fillText('Pixel over time',TP(F-1)[0]+48,TP(F-1)[1]+8);
+   x.textAlign='right';x.fillStyle='#f6e3a1';x.font='600 17px Manrope,sans-serif';x.fillText(done?'every pixel encoded before spatial mixing':idx<first.length?first[idx][2]+(` · k = ${K}`):'sweeping every pixel…',VW-10,28)}
+  if(key)key.textContent=done?'Every pixel encoded before spatial mixing':idx<first.length?first[idx][2]+` (k = ${K})`:'Sweeping every pixel…';
+ });
+ const fig=document.getElementById('pteFig');new ResizeObserver(()=>{const w=fig.clientWidth;fig.style.height=Math.round(w*.52)+'px'}).observe(fig);
+}
+
+/* ISDL */
+{const S=5,P=[];const cen=[[-.55,-.35],[.5,-.45],[.05,.05],[-.5,.5],[.55,.45]],sc=[[-.5,-.5],[.5,-.5],[-.5,.5],[.5,.5]];
+ const gs=()=>{let u=0;for(let i=0;i<6;i++)u+=rnd();return u-3};
+ for(let s=0;s<S;s++)for(let k=0;k<4;k++)for(let n=0;n<16;n++)P.push({s,k,b:[cen[s][0]+gs()*.085,cen[s][1]+gs()*.085],a:[cen[s][0]+sc[k][0]*.17+gs()*.03,cen[s][1]+sc[k][1]*.17+gs()*.03]});
+ let mode='auto',man=0;const bt=[...document.querySelectorAll('#isdlCtl button')];bt.forEach(b=>b.onclick=()=>{mode=b.dataset.s;man=+b.dataset.s||0;bt.forEach(o=>o.setAttribute('aria-pressed',o===b))});
+ let ph=0,last=0;const ease=q=>q<.5?2*q*q:1-(-2*q+2)**2/2;
+ loop(document.getElementById('isdlC'),({x,W,H},t)=>{const dt=Math.min(.1,t-last);last=t;
+  let target=mode==='auto'?((t%9)<3.5?0:1):man;ph+=Math.sign(target-ph)*Math.min(Math.abs(target-ph),dt/1.6);if(t>1e4)ph=1;const e=ease(ph);
+  x.clearRect(0,0,W,H);const sz=Math.min(W,H)/2*.82,cx=W/2,cy=H/2+8,M=p=>[cx+p[0]*sz*1.25*(W>H?1.1:1),cy+p[1]*sz];
+  cen.forEach((c,s)=>{const [X,Y]=M(c);x.strokeStyle='rgba(185,162,255,.22)';x.setLineDash([4,5]);x.beginPath();x.arc(X,Y,sz*.33,0,7);x.stroke();x.setLineDash([]);lbl(x,'Subject '+(s+1),X,Y-sz*.36,'#a3abd2','center',12)});
+  const pos=P.map(p=>M([p.b[0]+(p.a[0]-p.b[0])*e,p.b[1]+(p.a[1]-p.b[1])*e]));
+  P.forEach((p,i)=>{x.fillStyle=ST[p.k];x.globalAlpha=.9;x.beginPath();x.arc(pos[i][0],pos[i][1],3.3,0,7);x.fill()});x.globalAlpha=1;
+  const a=pos[2*64+32],po=pos[2*64+38],ng=pos[2*64+50],ot=pos[4*64+33];
+  if(e>.6){x.globalAlpha=(e-.6)/.4;x.lineWidth=2;x.strokeStyle='#7ee0a6';x.beginPath();x.moveTo(...a);x.lineTo(...po);x.stroke();
+   x.strokeStyle='#ff8a8a';x.setLineDash([5,4]);x.beginPath();x.moveTo(...a);x.lineTo(...ng);x.stroke();x.setLineDash([2,6]);x.strokeStyle='rgba(255,255,255,.35)';x.beginPath();x.moveTo(...a);x.lineTo(...ot);x.stroke();x.setLineDash([]);
+   const mx=(a[0]+ot[0])/2,my=(a[1]+ot[1])/2;lbl(x,'✕ never across subjects',mx+6,my,'#ffffff','left',12);
+   x.strokeStyle='#fff';x.lineWidth=2;x.beginPath();x.arc(...a,6,0,7);x.stroke();x.globalAlpha=1}
+  lbl(x,e<.5?'Before: clusters = subjects, stages mixed':'After ISDL: stages separate inside each subject',16,22,'#eef0ff','left',13.5);
+  if(e>.6){lbl(x,'— pull (same stage)',16,42,'#7ee0a6','left',12);lbl(x,'- - push (other stage)',140,42,'#ff8a8a','left',12)}
+ })}
+
+/* SDM */
+{const seq=[[0,3],[1,6],[2,9],[1,4],[3,4],[1,6],[2,6],[1,4],[3,7],[1,6],[0,2],[1,4],[3,8],[0,2]];const GT=[];seq.forEach(([k,n])=>{for(let i=0;i<n;i++)GT.push(k)});const N=GT.length;
+ const noisy=GT.map(k=>rnd()<.5?[0,1,2,3].filter(q=>q!==k)[Math.floor(rnd()*3)]:k),smooth=GT.map((k,i)=>(i>2&&rnd()<.12)?GT[i-2]:k);
+ loop(document.getElementById('sdmC'),({x,W,H},t)=>{x.clearRect(0,0,W,H);const T=t%12,pad=16,cw=(W-2*pad)/N;
+  // top: within epoch
+  lbl(x,'Within each 30-s epoch',pad,24,'#eef0ff',undefined,13.5);const fs=Math.min(18,(W*.42)/12),ty=38;
+  const scan=(T*4)%12;for(let i=0;i<10;i++){x.fillStyle=`rgba(60,198,196,${.25+.5*Math.abs(Math.sin(i*1.3+t*2))})`;x.fillRect(pad+i*(fs+3),ty,fs,fs);if(Math.floor(scan)===i){x.strokeStyle='#f6e3a1';x.lineWidth=2;x.strokeRect(pad+i*(fs+3)-1,ty-1,fs+2,fs+2)}}
+  const sx=pad+10*(fs+3)+14,pw=Math.min(150,W*.26);x.strokeStyle='#a3abd2';x.beginPath();x.moveTo(sx-10,ty+fs/2);x.lineTo(sx,ty+fs/2);x.stroke();
+  rr(x,sx,ty-6,pw,fs+12,10);x.fillStyle='#1d2766';x.fill();x.strokeStyle='#3cc6c4';x.stroke();lbl(x,'Short-Mamba',sx+pw/2,ty+fs/2+5,'#3cc6c4','center',13);
+  const vx=sx+pw+16;x.beginPath();x.moveTo(sx+pw,ty+fs/2);x.lineTo(vx,ty+fs/2);x.strokeStyle='#a3abd2';x.stroke();
+  x.fillStyle='#3cc6c4';x.globalAlpha=.4+.6*((scan%12)/12);x.fillRect(vx,ty-2,fs+4,fs+4);x.globalAlpha=1;if(vx+fs+90<W)lbl(x,'1 epoch vector',vx+fs+12,ty+fs/2+5,'#a3abd2','left',12);
+  // night row of vectors
+  const ry=ty+fs+52;lbl(x,'Across the whole night',pad,ry-12,'#eef0ff',undefined,13.5);const fill=Math.min(N,T/2.6*N);
+  for(let i=0;i<N;i++){x.fillStyle=i<fill?'#2a8f93':'#141b45';x.fillRect(pad+i*cw,ry,Math.max(1,cw-1),18)}
+  // bidirectional sweep
+  const bw=Math.max(0,Math.min(1,(T-2.6)/2.6));const ly=ry+30;rr(x,W/2-110,ly,220,30,15);x.fillStyle='#1d2766';x.fill();x.strokeStyle='#b9a2ff';x.stroke();lbl(x,'⇄ Bidirectional Long-Mamba',W/2,ly+20,'#b9a2ff','center',13);
+  if(bw>0&&bw<1){const gx=pad+bw*(W-2*pad),hx=W-pad-bw*(W-2*pad);for(const [X,c] of [[gx,'246,227,161'],[hx,'185,162,255']]){const g=x.createRadialGradient(X,ry+9,0,X,ry+9,40);g.addColorStop(0,`rgba(${c},.9)`);g.addColorStop(1,`rgba(${c},0)`);x.fillStyle=g;x.fillRect(X-40,ry-20,80,58)}}
+  // predictions
+  const py=ly+52,rh=Math.max(16,Math.min(24,(H-py-50)/3)),rows=[['Per-epoch guess',noisy],['ViNUSS (with SDM)',smooth],['Ground truth',GT]];const rv=Math.max(0,Math.min(1,(T-5.4)/3))*N;
+  rows.forEach(([n,a],r)=>{const Y=py+r*(rh+20)+14;lbl(x,n,pad,Y-4,r===1?'#f6e3a1':'#a3abd2','left',12);for(let i=0;i<N;i++){const show=r===1?i<rv:T>5.4||r===2;x.fillStyle=show?ST[a[i]]:'#141b45';x.fillRect(pad+i*cw,Y,Math.ceil(cw),rh)}});
+ });
+ const fig=document.getElementById('sdmFig');new ResizeObserver(()=>{fig.style.height=(fig.clientWidth<520?420:370)+'px'}).observe(fig);
+}
+
+/* results */
+{const R=[['van Meulen et al.','HRV','HealthBed',46,.68,.49,.63],['Video-PSG','HR+HRV+BR+M','Shenzhen',20,.73,.62,.74],['SleepVST','BW+CW+M','Oxford',50,.79,.71,.78],['SleepVST','BW*+CW*+M','KVSS',475,.78,.63,.73],['SleepVST','BW+CW*+M','KVSS',475,.61,.24,.37],['MoViNet-A2','Video only','KVSS',475,.60,.35,.50],['MoViNet-A2 + PTE','Video only','KVSS',475,.62,.40,.55],['MoViNet-A5 + PTE','Video only','KVSS',475,.60,.38,.53],['Video Swin-T + PTE','Video only','KVSS',475,.51,.27,.46],['ViNUSS (ours)','Video only','KVSS',475,.80,.68,.78]];
+ document.getElementById('tbl').innerHTML=R.map(r=>`<tr class="${r[0].startsWith('ViNUSS')?'us':''}"><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td class="n">${r[3]}</td>${r.slice(4).map(v=>`<td class="n">${v.toFixed(2)}</td>`).join('')}</tr>`).join('');
+ const B=[[3,'SleepVST','oracle breathing + cardiac waveforms'],[4,'SleepVST','oracle cardiac waveform only'],[5,'MoViNet-A2','video only'],[9,'ViNUSS (ours)','video only']];
+ const box=document.getElementById('bars');box.innerHTML=B.map(([i,n,s])=>`<div class="row ${i===9?'us':''}"><div class="nm">${n}<small>${s}</small></div><div class="track"><div class="fill"></div></div><div class="v">0.00</div></div>`).join('');
+ let m=2,seen=false;const set=()=>{[...box.children].forEach((row,j)=>{const v=R[B[j][0]][4+m];row.querySelector('.fill').style.width=seen?v*100+'%':0;row.querySelector('.v').textContent=v.toFixed(2)})};
+ const mb=[...document.querySelectorAll('#metCtl button')];mb.forEach(b=>b.onclick=()=>{m=+b.dataset.m;mb.forEach(o=>o.setAttribute('aria-pressed',o===b));set()});
+ new IntersectionObserver((e,o)=>{if(e[0].isIntersecting){seen=true;set();o.disconnect()}},{threshold:.3}).observe(box);set()}
+
+/* reveal + counters */
+{const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const el=e.target;el.classList.add('on');io.unobserve(el);
+ el.querySelectorAll('[data-count]').forEach(b=>{const n=+b.dataset.count,p=b.dataset.pre||'',s=b.dataset.suf||'';if(RM)return;const t0=performance.now();const f=t=>{const q=Math.min(1,(t-t0)/1400),v=Math.round(n*(1-(1-q)**3));b.textContent=p+v.toLocaleString('en-US')+s;if(q<1)requestAnimationFrame(f)};requestAnimationFrame(f)})}),{threshold:.2});
+ document.querySelectorAll('.reveal').forEach(el=>io.observe(el))}
+
+document.getElementById('copy').onclick=async e=>{try{await navigator.clipboard.writeText(document.getElementById('bibt').textContent);e.target.textContent='Copied'}catch{e.target.textContent='Select and copy'}setTimeout(()=>e.target.textContent='Copy',1800)};
+}
+</script>
+</body>
+</html>
